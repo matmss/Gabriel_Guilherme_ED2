@@ -7,6 +7,8 @@ bool PTS_1;
 bool cicloAtivo = false;  // Controle do ciclo
 int potenciometro = 0;
 int velocidade = 0;
+bool motor5Ligado = false;
+bool motor3Ligado = false;
 int contadorPecas = 0;  // Contador de peças retiradas da esteira
 
 const int botaoEmergenciaPin = 10;  // Pino para o botão de emergência
@@ -34,6 +36,8 @@ void setup() {
 
 // Apaga todos os LEDs e desliga os motores
 void desligaSaidas() {
+  motor5Ligado = false;
+  motor3Ligado = false;
   digitalWrite(11, LOW);
   digitalWrite(12, LOW);
   digitalWrite(13, LOW);
@@ -42,11 +46,20 @@ void desligaSaidas() {
   digitalWrite(4, LOW);
 }
 
+// Lê o potenciômetro e aplica a velocidade (PWM) aos motores ligados.
+// O pino 4 não tem PWM no Arduino Uno, por isso só liga e desliga.
+void atualizaMotores() {
+  potenciometro = analogRead(A0);  // Leitura do potenciômetro
+  velocidade = map(potenciometro, 0, 1023, 0, 255);
+  analogWrite(5, motor5Ligado ? velocidade : 0);
+  analogWrite(3, motor3Ligado ? velocidade : 0);
+}
+
 bool emergenciaPressionada() {
   return digitalRead(botaoEmergenciaPin) == LOW;
 }
 
-// Espera o tempo indicado verificando o botão de emergência.
+// Espera o tempo indicado atualizando a velocidade e verificando o botão de emergência.
 // Se ele for pressionado, desliga tudo na hora e retorna false.
 bool espera(unsigned long ms) {
   unsigned long inicio = millis();
@@ -55,6 +68,7 @@ bool espera(unsigned long ms) {
       desligaSaidas();
       return false;
     }
+    atualizaMotores();
   }
   return true;
 }
@@ -72,9 +86,6 @@ void loop() {
   if (PTS_1 == LOW && !cicloAtivo) {
     cicloAtivo = true;  
 
-    potenciometro = analogRead(A0);  // Leitura do potenciômetro
-    velocidade = map(potenciometro, 0, 1023, 0, 255);  
-    
     // Ativa os LEDs e motores (a emergência interrompe o ciclo em qualquer etapa)
     digitalWrite(13, HIGH);
     if (!espera(1000)) return;
@@ -83,10 +94,10 @@ void loop() {
     digitalWrite(11, HIGH);
     if (!espera(1000)) return;
     
-    digitalWrite(5, HIGH);
-    digitalWrite(3, HIGH);
+    motor5Ligado = true;
+    motor3Ligado = true;
     if (!espera(1000)) return;
-    digitalWrite(5, LOW);
+    motor5Ligado = false;
     if (!espera(1000)) return;
     digitalWrite(4, HIGH);
     if (!espera(1000)) return;
