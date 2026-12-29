@@ -9,6 +9,7 @@ int potenciometro = 0;
 int velocidade = 0;
 bool motor5Ligado = false;
 bool motor3Ligado = false;
+bool motor9Ligado = false;
 int contadorPecas = 0;  // Contador de peças retiradas da esteira
 
 const int botaoEmergenciaPin = 10;  // Pino para o botão de emergência
@@ -22,14 +23,14 @@ void setup() {
   pinMode(13, OUTPUT);
   pinMode(5, OUTPUT);
   pinMode(3, OUTPUT);
-  pinMode(4, OUTPUT);
+  pinMode(9, OUTPUT);
   
   digitalWrite(11, LOW);
   digitalWrite(12, LOW);
   digitalWrite(13, LOW);
   digitalWrite(5, LOW);
   digitalWrite(3, LOW);
-  digitalWrite(4, LOW);
+  digitalWrite(9, LOW);
   
   Serial.begin(9600);  // Inicializa a comunicação serial
 }
@@ -38,21 +39,22 @@ void setup() {
 void desligaSaidas() {
   motor5Ligado = false;
   motor3Ligado = false;
+  motor9Ligado = false;
   digitalWrite(11, LOW);
   digitalWrite(12, LOW);
   digitalWrite(13, LOW);
   digitalWrite(5, LOW);
   digitalWrite(3, LOW);
-  digitalWrite(4, LOW);
+  digitalWrite(9, LOW);
 }
 
 // Lê o potenciômetro e aplica a velocidade (PWM) aos motores ligados.
-// O pino 4 não tem PWM no Arduino Uno, por isso só liga e desliga.
 void atualizaMotores() {
   potenciometro = analogRead(A0);  // Leitura do potenciômetro
   velocidade = map(potenciometro, 0, 1023, 0, 255);
   analogWrite(5, motor5Ligado ? velocidade : 0);
   analogWrite(3, motor3Ligado ? velocidade : 0);
+  analogWrite(9, motor9Ligado ? velocidade : 0);
 }
 
 bool emergenciaPressionada() {
@@ -99,7 +101,7 @@ void loop() {
     if (!espera(1000)) return;
     motor5Ligado = false;
     if (!espera(1000)) return;
-    digitalWrite(4, HIGH);
+    motor9Ligado = true;
     if (!espera(1000)) return;
     
     desligaSaidas();

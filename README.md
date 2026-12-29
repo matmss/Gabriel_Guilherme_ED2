@@ -12,10 +12,11 @@ By Gabriel Mendes and Guilherme Matheus. The circuit is on [Tinkercad](https://w
 | 10 | Input, pull-up | Emergency button (connects to GND) |
 | A0 | Analog input | Potentiometer, sets the motor speed |
 | 11, 12, 13 | Output | Turned on one by one at the start of the cycle |
-| 3, 5 | PWM output | Motors with variable speed, in the second half of the cycle |
-| 4 | Output | On/off only, in the second half of the cycle |
+| 3, 5, 9 | PWM output | Motors with variable speed, in the second half of the cycle |
 
-Pins 3, 4 and 5 are control signals. Drive motors through a transistor or driver board, not directly from the pins.
+Pins 3, 5 and 9 are control signals. Drive motors through a transistor or driver board, not directly from the pins.
+
+Earlier versions used pin 4 instead of pin 9. If your circuit, or the Tinkercad one, still has a wire on pin 4, move it to pin 9.
 
 ## Cycle
 
@@ -26,16 +27,16 @@ Pins 3, 4 and 5 are control signals. Drive motors through a transistor or driver
 | 2 s | 13, 12, 11 |
 | 3 s | 13, 12, 11, 5, 3 |
 | 4 s | 13, 12, 11, 3 |
-| 5 s | 13, 12, 11, 3, 4 |
+| 5 s | 13, 12, 11, 3, 9 |
 | 6 s | None. The piece is counted |
 
 Each press runs one cycle, even if the button is held down. The count goes back to zero when the board resets.
 
 ## Motor speed
 
-The potentiometer sets the PWM duty cycle on pins 3 and 5, from 0% to 100%. Turning it while the motors are running changes their speed right away. Pin 4 has no PWM on the Uno, so it is always either off or fully on.
+The potentiometer sets the PWM duty cycle on pins 3, 5 and 9, from 0% to 100%. Turning it while the motors are running changes their speed right away.
 
-At the lowest setting the motors on pins 3 and 5 don't turn, but the cycle still runs and the piece is still counted. Many motors also need more than a small duty cycle to start turning.
+At the lowest setting the motors don't turn, but the cycle still runs and the piece is still counted. Many motors also need more than a small duty cycle to start turning.
 
 ## Emergency button
 
