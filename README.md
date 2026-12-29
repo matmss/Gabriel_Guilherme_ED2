@@ -30,6 +30,12 @@ Pins 3, 4 and 5 are logic signals. Drive motors through a transistor or driver b
 
 Each press runs one cycle, even if the button is held down. The count goes back to zero when the board resets.
 
+## Emergency button
+
+Pressing the emergency button at any point turns every output off immediately and cancels the cycle, and the piece isn't counted. To start again, release the emergency button, then press the start button. If the start button was held down the whole time, release it first.
+
+This is a software stop for a learning project. Real machinery needs a hardware emergency stop that cuts the power.
+
 ## Running it
 
 1. Clone the repository and open `Gabriel_Guilherme_ED2.ino` in the Arduino IDE. No extra libraries are needed.
@@ -44,11 +50,10 @@ arduino-cli core install arduino:avr
 arduino-cli compile -b arduino:avr:uno Gabriel_Guilherme_ED2
 ```
 
-## Known limitations
+## Known limitation
 
-- **The emergency button does not stop a running cycle.** The cycle uses `delay()`, so the button is only read between cycles. While pressed, it does block new cycles from starting. Don't rely on it as a safety stop.
-- The potentiometer value is read and converted to a speed, but the speed isn't applied to any output.
+The potentiometer value is read and converted to a speed, but the speed isn't applied to any output.
 
 ## Testing
 
-The compiled firmware was run in an ATmega328P simulator, covering the output sequence, the piece count, a held start button and the emergency button. It has not been retested on a physical board.
+The compiled firmware was run in an ATmega328P simulator, covering the output sequence, the piece count, a held start button, and the emergency button at every stage of the cycle. It has not been retested on a physical board.

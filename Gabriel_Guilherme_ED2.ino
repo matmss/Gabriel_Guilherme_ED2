@@ -32,20 +32,40 @@ void setup() {
   Serial.begin(9600);  // Inicializa a comunicação serial
 }
 
+// Apaga todos os LEDs e desliga os motores
+void desligaSaidas() {
+  digitalWrite(11, LOW);
+  digitalWrite(12, LOW);
+  digitalWrite(13, LOW);
+  digitalWrite(5, LOW);
+  digitalWrite(3, LOW);
+  digitalWrite(4, LOW);
+}
+
+bool emergenciaPressionada() {
+  return digitalRead(botaoEmergenciaPin) == LOW;
+}
+
+// Espera o tempo indicado verificando o botão de emergência.
+// Se ele for pressionado, desliga tudo na hora e retorna false.
+bool espera(unsigned long ms) {
+  unsigned long inicio = millis();
+  while (millis() - inicio < ms) {
+    if (emergenciaPressionada()) {
+      desligaSaidas();
+      return false;
+    }
+  }
+  return true;
+}
+
 void loop() {
   PTS_1 = digitalRead(6);  
-  bool botaoEmergencia = digitalRead(botaoEmergenciaPin) == LOW;  // Verifica se o botão de emergência foi pressionado
   
   // Se o botão de emergência for pressionado, apaga todos os LEDs e reinicia o ciclo
-  if (botaoEmergencia) {
-    digitalWrite(11, LOW);
-    digitalWrite(12, LOW);
-    digitalWrite(13, LOW);
-    digitalWrite(5, LOW);
-    digitalWrite(3, LOW);
-    digitalWrite(4, LOW);
-    
-    cicloAtivo = false;  
+  if (emergenciaPressionada()) {
+    desligaSaidas();
+    cicloAtivo = true;  // Exige soltar o botão de início antes de um novo ciclo
     return; 
   }
   
@@ -55,28 +75,23 @@ void loop() {
     potenciometro = analogRead(A0);  // Leitura do potenciômetro
     velocidade = map(potenciometro, 0, 1023, 0, 255);  
     
-    // Ativa os LEDs e motores
+    // Ativa os LEDs e motores (a emergência interrompe o ciclo em qualquer etapa)
     digitalWrite(13, HIGH);
-    delay(1000);
+    if (!espera(1000)) return;
     digitalWrite(12, HIGH);
-    delay(1000);
+    if (!espera(1000)) return;
     digitalWrite(11, HIGH);
-    delay(1000);
+    if (!espera(1000)) return;
     
     digitalWrite(5, HIGH);
     digitalWrite(3, HIGH);
-    delay(1000);
+    if (!espera(1000)) return;
     digitalWrite(5, LOW);
-    delay(1000);
+    if (!espera(1000)) return;
     digitalWrite(4, HIGH);
-    delay(1000);
+    if (!espera(1000)) return;
     
-    digitalWrite(11, LOW);
-    digitalWrite(12, LOW);
-    digitalWrite(13, LOW);
-    digitalWrite(5, LOW);
-    digitalWrite(3, LOW);
-    digitalWrite(4, LOW);
+    desligaSaidas();
 
     contadorPecas++;  // Incrementa o contador de peças retiradas
     Serial.print("+1 Peças retiradas: ");
